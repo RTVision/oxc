@@ -83,3 +83,8 @@ impl<const MIN_ALIGN: usize> Arena<MIN_ALIGN> {
         Some(arena)
     }
 }
+
+pub(crate) unsafe fn dealloc_fixed_size(backing_alloc_ptr: *mut u8, layout: Layout) {
+    // SAFETY: `backing_alloc_ptr` and `layout` describe an allocation made via `System`.
+    unsafe { System.dealloc(backing_alloc_ptr, layout) };
+}

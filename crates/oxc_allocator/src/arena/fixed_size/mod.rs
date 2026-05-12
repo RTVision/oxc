@@ -50,3 +50,12 @@ mod windows;
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod linux;
+
+#[cfg(target_os = "macos")]
+pub(super) use macos::dealloc_fixed_size;
+
+#[cfg(target_os = "windows")]
+pub(super) use windows::dealloc_fixed_size;
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+pub(super) use linux::dealloc_fixed_size;

@@ -1,9 +1,6 @@
 //! `Drop` implementation for `Arena`, and `reset` method.
 
-use std::{
-    alloc::{self, GlobalAlloc, System},
-    ptr::NonNull,
-};
+use std::{alloc, ptr::NonNull};
 
 use super::{Arena, ChunkFooter, utils::is_pointer_aligned_to};
 
@@ -125,8 +122,8 @@ pub unsafe fn dealloc_arena_chunk(footer_ptr: NonNull<ChunkFooter>) {
 
     if is_fixed_size {
         // SAFETY: Each `ChunkFooter`'s `backing_alloc_ptr` and `layout` describe its backing allocation.
-        // `is_fixed_size` is `true`, so backing allocation was made via `System` allocator.
-        unsafe { System.dealloc(backing_alloc_ptr, layout) };
+        // `is_fixed_size` is `true`, so backing allocation was made via fixed-size arena allocation.
+        unsafe { super::fixed_size::dealloc_fixed_size(backing_alloc_ptr, layout) };
     } else {
         // SAFETY: Each `ChunkFooter`'s `backing_alloc_ptr` and `layout` describe its backing allocation.
         // `is_fixed_size` is `false`, so backing allocation was made via global allocator.
